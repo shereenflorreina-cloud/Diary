@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Nuri & Tomi's Diary 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@500;700&family=Lora:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--pink:#f4a7b9;--rose:#e87aab;--mauve:#c47898;--deep:#9e4872;--text:#7a5068;--soft:#9e7090;--bg1:#fff0f5;--bg2:#fce4ec;--bg3:#f8bbd9;--card:#fff8fb;}
+body{font-family:'Lora',serif;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 80%,#e8c4d8 100%);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg1)}::-webkit-scrollbar-thumb{background:var(--pink);border-radius:10px}
+.page-bg::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,rgba(244,167,185,.15) 0%,transparent 50%),radial-gradient(circle at 85% 80%,rgba(232,196,216,.2) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.book{background:linear-gradient(145deg,var(--card),var(--bg2));border-radius:4px 22px 22px 4px;box-shadow:-8px 4px 0 #e8a0c0,-14px 6px 0 #f4c4d4,0 20px 60px rgba(196,120,160,.28);border-left:18px solid var(--rose);padding:32px 28px;position:relative;overflow:hidden;}
+.book::before{content:'';position:absolute;top:0;right:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,rgba(244,167,185,.15));border-radius:0 22px 22px 0;}
+.lace{position:absolute;top:8px;left:26px;right:8px;bottom:8px;border:1.5px dashed rgba(244,167,185,.4);border-radius:2px 18px 18px 2px;pointer-events:none;}
+.nav-btn{background:none;border:none;cursor:pointer;font-family:'Dancing Script',cursive;font-size:16px;color:var(--mauve);padding:8px 14px;border-radius:20px;transition:all .2s;}
+.nav-btn:hover,.nav-btn.active{background:rgba(244,167,185,.22);color:var(--deep);}
+.card{background:var(--card);border-radius:4px 18px 18px 4px;border-left:10px solid var(--pink);padding:18px 18px 18px 20px;box-shadow:0 4px 18px rgba(196,120,160,.13);cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateX(4px);box-shadow:-4px 4px 0 #f4c4d4,0 8px 28px rgba(196,120,160,.22);}
+.inp{width:100%;background:rgba(255,240,245,.7);border:1.5px solid var(--pink);border-radius:13px;padding:11px 15px;font-family:'Lora',serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.inp:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(244,167,185,.22);}
+.inp::placeholder{color:#d4a0b8;font-style:italic;}
+textarea.inp{min-height:130px;resize:vertical;line-height:1.8;}
+.btn{background:linear-gradient(135deg,var(--pink),var(--rose),var(--mauve));border:none;border-radius:20px;padding:13px 28px;color:#fff;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(196,120,160,.38);transition:transform .2s,box-shadow .2s;letter-spacing:.5px;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(196,120,160,.48);}
+.chip{padding:6px 13px;border-radius:20px;border:1.5px solid var(--pink);background:#fff;color:var(--mauve);font-family:'Dancing Script',cursive;font-size:14px;cursor:pointer;transition:all .2s;}
+.chip.on{background:linear-gradient(135deg,var(--bg2),var(--bg3));border-color:var(--rose);color:var(--deep);}
+#canvas-area{position:relative;height:340px;background:rgba(255,240,245,.5);border-radius:14px;border:1.5px dashed var(--pink);overflow:hidden;touch-action:none;user-select:none;}
+#canvas-area.dragover{border-color:var(--rose);background:rgba(244,167,185,.12);}
+.layer-item{position:absolute;cursor:grab;will-change:transform;}
+.layer-item.selected{outline:2px dashed var(--rose);outline-offset:2px;}
+.layer-item:active{cursor:grabbing;}
+.layer-item.type-photo img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2.5px solid #f4c4d4;display:block;pointer-events:none;box-shadow:0 4px 14px rgba(196,120,160,.2);}
+.layer-item.type-sticker{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px rgba(196,120,160,.35));}
+.layer-item.type-sticker span{font-size:inherit;line-height:1;pointer-events:none;}
+.item-controls{position:absolute;top:-32px;left:0;display:none;gap:3px;z-index:100;}
+.layer-item.selected .item-controls{display:flex;}
+.ic-btn{background:white;border:1.5px solid var(--pink);border-radius:8px;width:26px;height:26px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--mauve);box-shadow:0 2px 6px rgba(196,120,160,.2);transition:background .15s;}
+.ic-btn:hover{background:var(--bg2);}
+.ic-btn.danger{border-color:#e87aab;color:#e87aab;}
+.ic-btn.danger:hover{background:#fce4ec;}
+.resize-handle{position:absolute;bottom:-6px;right:-6px;width:18px;height:18px;background:var(--rose);border-radius:50%;cursor:nwse-resize;border:2px solid #fff;box-shadow:0 2px 6px rgba(196,120,160,.4);z-index:10;display:none;}
+.layer-item.selected .resize-handle{display:block;}
+.sticker-size{position:absolute;bottom:-6px;right:-6px;width:18px;height:18px;background:#c084a8;border-radius:50%;cursor:nwse-resize;border:2px solid #fff;box-shadow:0 2px 6px rgba(196,120,160,.4);z-index:10;display:none;}
+.layer-item.selected .sticker-size{display:block;}
+.photo-caption{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.85);border:none;border-top:1px solid var(--pink);padding:3px 8px;font-family:'Dancing Script',cursive;font-size:12px;color:var(--deep);outline:none;border-radius:0 0 8px 8px;}
+#layer-panel{background:rgba(255,248,251,.95);border:1.5px solid var(--pink);border-radius:12px;padding:8px;margin-top:6px;display:none;}
+#layer-panel.visible{display:block;}
+.layer-row{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;cursor:pointer;transition:background .15s;font-family:'Dancing Script',cursive;font-size:13px;color:var(--text);}
+.layer-row:hover{background:rgba(244,167,185,.15);}
+.layer-row.active{background:rgba(244,167,185,.28);color:var(--deep);font-weight:700;}
+.layer-row .thumb{width:28px;height:22px;border-radius:5px;object-fit:cover;border:1px solid #f4c4d4;flex-shrink:0;}
+.layer-thumb-sticker{width:28px;height:22px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.layer-order-btns{display:flex;gap:2px;margin-left:auto;}
+.lob{background:none;border:1px solid var(--pink);border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:11px;color:var(--mauve);display:flex;align-items:center;justify-content:center;}
+.lob:hover{background:var(--bg2);}
+@keyframes hf{0%,100%{transform:translateY(0) scale(1);opacity:.55}50%{transform:translateY(-11px) scale(1.1);opacity:1}}
+.fh{position:fixed;font-size:18px;animation:hf 3s ease-in-out infinite;pointer-events:none;z-index:1;}
+@keyframes asave{0%{opacity:0;transform:translateY(-8px) translateX(-50%)}20%,80%{opacity:1;transform:translateY(0) translateX(-50%)}100%{opacity:0;transform:translateY(-8px) translateX(-50%)}}
+.autosaved{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--pink),var(--rose));color:#fff;padding:8px 20px;border-radius:20px;font-family:'Dancing Script',cursive;font-size:14px;box-shadow:0 4px 14px rgba(196,120,160,.35);z-index:999;animation:asave 2.2s ease forwards;display:none;}
+.autosaved.show{display:block;}
+.deco-bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:rgba(255,240,245,.8);border-radius:14px;border:1.5px dashed var(--pink);}
+.deco-btn{background:#fff;border:1.5px solid var(--pink);border-radius:18px;padding:4px 10px;font-size:20px;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.deco-btn:hover{transform:scale(1.25);box-shadow:0 4px 12px rgba(196,120,160,.3);}
+#music-player{position:fixed;bottom:24px;right:24px;z-index:500;}
+.music-panel{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 12px 40px rgba(196,120,160,.3);border:2px solid var(--pink);width:270px;margin-bottom:8px;display:none;}
+.music-panel.open{display:block;}
+.music-toggle{background:linear-gradient(135deg,var(--pink),var(--rose));border:none;border-radius:24px;padding:12px 18px;color:#fff;font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(196,120,160,.4);display:flex;align-items:center;gap:8px;white-space:nowrap;width:100%;}
+#entry-modal{display:none;position:fixed;inset:0;background:rgba(244,167,185,.2);backdrop-filter:blur(8px);align-items:center;justify-content:center;z-index:200;padding:20px;}
+
+/* ══════ LOGIN SCREEN ══════ */
+#login-screen{position:fixed;inset:0;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 80%,#e8c4d8 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:var(--card);border-radius:28px;padding:40px 36px;max-width:420px;width:100%;box-shadow:-8px 4px 0 #e8a0c0,-14px 6px 0 #f4c4d4,0 30px 70px rgba(196,120,160,.35);border-left:18px solid var(--rose);position:relative;}
+.login-box .lace{border-radius:2px 22px 22px 2px;}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-family:'Dancing Script',cursive;color:#d4a0b8;font-size:14px;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:rgba(244,167,185,.5);}
+.guest-btn{width:100%;padding:13px;border-radius:20px;border:2px solid var(--pink);background:#fff;color:var(--mauve);font-family:'Playfair Display',serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;}
+.guest-btn:hover{background:var(--bg2);transform:translateY(-1px);}
+.badge{position:absolute;top:12px;right:18px;background:rgba(244,167,185,.2);border-radius:20px;padding:4px 12px;font-family:'Dancing Script',cursive;font-size:13px;color:var(--deep);}
+#login-error{color:#e87aab;font-family:'Dancing Script',cursive;font-size:14px;text-align:center;margin-top:8px;display:none;}
+
+/* ══════ MODE BADGE ══════ */
+#mode-badge{position:fixed;top:12px;right:16px;z-index:1000;background:rgba(255,248,251,.9);border:1.5px solid var(--pink);border-radius:20px;padding:5px 14px;font-family:'Dancing Script',cursive;font-size:14px;color:var(--mauve);display:none;backdrop-filter:blur(10px);cursor:pointer;}
+
+/* ══════ DATE INPUT ══════ */
+input[type="date"].inp{color-scheme:light;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <span class="fh" style="left:5%;top:15%;animation-delay:0s">🌸</span>
+  <span class="fh" style="left:92%;top:22%;animation-delay:1s">💕</span>
+  <span class="fh" style="left:7%;top:68%;animation-delay:1.5s">✨</span>
+  <span class="fh" style="left:89%;top:75%;animation-delay:.5s">🎀</span>
+  <div class="login-box">
+    <div class="lace"></div>
+    <div style="text-align:center;margin-bottom:28px;">
+      <svg width="58" height="35" viewBox="0 0 80 48" fill="none">
+        <ellipse cx="20" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(-15 20 24)"/>
+        <ellipse cx="60" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(15 60 24)"/>
+        <ellipse cx="40" cy="24" rx="7" ry="7" fill="#f4a7b9"/>
+        <ellipse cx="40" cy="24" rx="4" ry="4" fill="#fff" opacity=".5"/>
+      </svg>
+      <h1 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--mauve);margin-top:8px;">Nuri &amp; Tomi's Diary</h1>
+      <p style="font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:16px;margin-top:4px;">our little world ✨</p>
+    </div>
+
+    <!-- Owner Login -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input class="inp" id="login-user" placeholder="✨ Username" autocomplete="username"/>
+      <input class="inp" id="login-pass" type="password" placeholder="🔒 Password" autocomplete="current-password"/>
+      <button class="btn" onclick="doLogin()" style="width:100%;margin-top:4px;">💕 Enter Diary</button>
+      <div id="login-error">Wrong username or password 🌸 Try again!</div>
+    </div>
+
+    <div class="login-divider">or</div>
+
+    <!-- Guest -->
+    <button class="guest-btn" onclick="enterGuest()">👀 View as Guest</button>
+    <p style="text-align:center;font-family:'Dancing Script',cursive;color:#d4a0b8;font-size:12px;margin-top:10px;">Guests can browse but not write entries</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none;">
+
+<div class="page-bg"></div>
+<span class="fh" style="left:5%;top:15%;animation-delay:0s">🌸</span>
+<span class="fh" style="left:92%;top:22%;animation-delay:1s">💕</span>
+<span class="fh" style="left:7%;top:68%;animation-delay:1.5s">✨</span>
+<span class="fh" style="left:89%;top:75%;animation-delay:.5s">🎀</span>
+<span class="fh" style="left:50%;top:4%;animation-delay:2s">🌷</span>
+<div class="autosaved" id="autosaved-msg">✨ Auto-saved your draft!</div>
+<div id="mode-badge" onclick="logout()">🔓 Guest · tap to logout</div>
+
+<div style="max-width:680px;margin:0 auto;padding:20px 16px 130px;position:relative;z-index:2;">
+
+  <!-- Header -->
+  <div style="text-align:center;margin-bottom:24px;padding-top:16px;">
+    <svg width="58" height="35" viewBox="0 0 80 48" fill="none">
+      <ellipse cx="20" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(-15 20 24)"/>
+      <ellipse cx="60" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(15 60 24)"/>
+      <ellipse cx="40" cy="24" rx="7" ry="7" fill="#f4a7b9"/>
+      <ellipse cx="40" cy="24" rx="4" ry="4" fill="#fff" opacity=".5"/>
+    </svg>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,40px);color:var(--mauve);margin-top:4px;letter-spacing:1px;">Nuri &amp; Tomi's Diary</h1>
+    <p style="font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:17px;margin-top:3px;">our little world ✨</p>
+  </div>
+
+  <!-- Nav -->
+  <div id="nav-bar" style="display:flex;justify-content:center;gap:4px;margin-bottom:26px;background:rgba(255,240,245,.7);border-radius:30px;padding:6px;box-shadow:0 4px 18px rgba(196,120,160,.13);backdrop-filter:blur(10px);">
+    <button class="nav-btn active" onclick="showPage('home')" id="nav-home">🏡 Home</button>
+    <button class="nav-btn" onclick="showPage('write')" id="nav-write" style="display:none;">✍️ Write</button>
+    <button class="nav-btn" onclick="showPage('entries')" id="nav-entries">📖 Entries</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="page-home">
+    <div class="book">
+      <div class="lace"></div>
+      <div style="text-align:center;padding:16px 0;">
+        <div style="font-size:56px;margin-bottom:12px;">📖</div>
+        <h2 style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:24px;margin-bottom:8px;">Welcome to our Diary</h2>
+        <p style="font-family:'Lora',serif;font-style:italic;color:var(--soft);font-size:14px;line-height:1.8;max-width:340px;margin:0 auto 20px;">Every little moment, every sweet memory — this is our place to keep them forever 🌸</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;" id="home-btns">
+          <button class="btn" onclick="showPage('write')" id="home-write-btn">✍️ New Entry</button>
+          <button onclick="showPage('entries')" style="background:#fff;border:2px solid var(--pink);border-radius:20px;padding:13px 22px;color:var(--mauve);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;">📖 Read Entries</button>
+          <button onclick="openGame()" style="background:linear-gradient(135deg,#fff0f5,#fce4ec);border:2px solid var(--pink);border-radius:20px;padding:13px 22px;color:var(--mauve);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;">🍓 Mini Game!</button>
+        </div>
+        <div style="margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <div style="background:rgba(244,167,185,.1);border-radius:14px;padding:11px 14px;text-align:center;border:1px solid rgba(244,167,185,.25);min-width:72px;"><div style="font-size:20px;">📸</div><div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:11px;margin-top:3px;">Drag Photos</div></div>
+          <div style="background:rgba(244,167,185,.1);border-radius:14px;padding:11px 14px;text-align:center;border:1px solid rgba(244,167,185,.25);min-width:72px;"><div style="font-size:20px;">🎨</div><div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:11px;margin-top:3px;">Drawings</div></div>
+          <div style="background:rgba(244,167,185,.1);border-radius:14px;padding:11px 14px;text-align:center;border:1px solid rgba(244,167,185,.25);min-width:72px;"><div style="font-size:20px;">🎀</div><div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:11px;margin-top:3px;">Tags</div></div>
+          <div style="background:rgba(244,167,185,.1);border-radius:14px;padding:11px 14px;text-align:center;border:1px solid rgba(244,167,185,.25);min-width:72px;"><div style="font-size:20px;">🎵</div><div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:11px;margin-top:3px;">Music</div></div>
+          <div style="background:rgba(244,167,185,.1);border-radius:14px;padding:11px 14px;text-align:center;border:1px solid rgba(244,167,185,.25);min-width:72px;"><div style="font-size:20px;">🍓</div><div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:11px;margin-top:3px;">Game</div></div>
+        </div>
+        <div style="margin-top:20px;font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:14px;" id="home-count">0 entries written with love 💕</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITE -->
+  <div id="page-write" style="display:none;">
+    <div class="book">
+      <div class="lace"></div>
+      <div style="display:flex;gap:8px;margin-bottom:18px;justify-content:center;">
+        <button id="owner-nuri" onclick="setOwner('Nuri')" style="padding:8px 20px;border-radius:20px;border:2px solid var(--rose);background:linear-gradient(135deg,#fce4ec,#f8bbd9);color:var(--deep);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;">Nuri's Entry</button>
+        <button id="owner-tomi" onclick="setOwner('Tomi')" style="padding:8px 20px;border-radius:20px;border:2px solid var(--pink);background:#fff;color:var(--mauve);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;">Tomi's Entry</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <input class="inp" id="form-title" placeholder="✨ Give this memory a title..."/>
+        <!-- Editable Date -->
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:14px;white-space:nowrap;">📅 Date:</span>
+          <input class="inp" type="date" id="form-date" style="flex:1;"/>
+        </div>
+        <textarea class="inp" id="form-text" placeholder="Dear diary, today was... 🌸"></textarea>
+        <div>
+          <div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:14px;margin-bottom:7px;">Add some tags 🎀</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;" id="tags-container"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="document.getElementById('photo-input').click()" id="photo-btn" style="flex:1;min-width:120px;padding:11px;border-radius:13px;border:1.5px dashed var(--pink);background:rgba(255,240,245,.7);color:var(--mauve);font-family:'Dancing Script',cursive;font-size:14px;cursor:pointer;">📸 Add Photos</button>
+          <button onclick="openDraw()" id="draw-btn" style="flex:1;min-width:120px;padding:11px;border-radius:13px;border:1.5px dashed var(--pink);background:rgba(255,240,245,.7);color:var(--mauve);font-family:'Dancing Script',cursive;font-size:14px;cursor:pointer;">🎨 Draw Something</button>
+          <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)"/>
+        </div>
+        <!-- CANVAS AREA -->
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <span style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:13px;">🌸 Click item to select · drag to move · corner to resize</span>
+            <button onclick="deselectAll()" style="margin-left:auto;background:none;border:none;font-family:'Dancing Script',cursive;font-size:12px;color:#d4a0b8;cursor:pointer;">deselect</button>
+          </div>
+          <div id="canvas-area" onclick="canvasClick(event)"></div>
+          <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+            <span style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:13px;">📋 Layers</span>
+            <button onclick="toggleLayerPanel()" id="layer-toggle" style="background:rgba(244,167,185,.15);border:1px solid var(--pink);border-radius:10px;padding:3px 10px;font-family:'Dancing Script',cursive;font-size:12px;color:var(--mauve);cursor:pointer;">show ▾</button>
+          </div>
+          <div id="layer-panel"></div>
+        </div>
+        <div id="drawing-preview" style="display:none;position:relative;">
+          <img id="drawing-img" style="width:100%;border-radius:13px;border:2px dashed var(--pink);" alt="drawing"/>
+          <button onclick="clearDrawing()" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;color:var(--mauve);font-size:13px;">✕</button>
+        </div>
+        <div>
+          <div style="font-family:'Dancing Script',cursive;color:var(--mauve);font-size:14px;margin-bottom:6px;">🎀 Stickers — click to add to canvas!</div>
+          <div class="deco-bar" id="deco-bar"></div>
+        </div>
+        <div id="save-area" style="text-align:center;margin-top:4px;">
+          <button class="btn" onclick="submitEntry()">💕 Save to Diary</button>
+        </div>
+        <div id="save-success" style="display:none;text-align:center;padding:18px;font-family:'Playfair Display',serif;color:var(--mauve);font-size:20px;">🎀 Saved with love! ✨</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRIES -->
+  <div id="page-entries" style="display:none;">
+    <div id="entries-list"></div>
+  </div>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div id="music-player">
+  <div class="music-panel" id="music-panel">
+    <div style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:15px;margin-bottom:12px;text-align:center;">🎵 Music Player</div>
+    <div id="now-playing" style="text-align:center;margin-bottom:10px;display:none;">
+      <div id="song-name" style="font-family:'Dancing Script',cursive;color:var(--deep);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px;"></div>
+      <div id="song-count" style="font-family:'Dancing Script',cursive;color:#d4a0b8;font-size:12px;margin-top:2px;"></div>
+    </div>
+    <div id="no-songs-msg" style="text-align:center;color:#d4a0b8;font-family:'Dancing Script',cursive;font-size:15px;margin-bottom:12px;">No songs yet 🎀<br><span style="font-size:12px;">Add a song below!</span></div>
+    <div style="display:flex;justify-content:center;gap:14px;margin-bottom:12px;">
+      <button onclick="prevSong()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--mauve);">⏮</button>
+      <button onclick="togglePlay()" id="play-btn" style="background:linear-gradient(135deg,var(--pink),var(--rose));border:none;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(196,120,160,.4);">▶</button>
+      <button onclick="nextSong()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--mauve);">⏭</button>
+    </div>
+    <div id="song-list" style="max-height:130px;overflow-y:auto;margin-bottom:10px;border-radius:10px;background:rgba(255,240,245,.5);"></div>
+    <div id="add-song-form" style="display:none;flex-direction:column;gap:7px;">
+      <input id="new-song-name" placeholder="Song name 🎵" style="background:rgba(255,240,245,.8);border:1.5px solid var(--pink);border-radius:10px;padding:7px 10px;font-family:'Lora',serif;font-size:13px;color:var(--text);outline:none;width:100%;"/>
+      <input id="new-song-url" placeholder="Paste audio URL 🔗" style="background:rgba(255,240,245,.8);border:1.5px solid var(--pink);border-radius:10px;padding:7px 10px;font-family:'Lora',serif;font-size:13px;color:var(--text);outline:none;width:100%;"/>
+      <div style="display:flex;gap:6px;">
+        <button onclick="addSongUrl()" style="flex:1;background:linear-gradient(135deg,var(--pink),var(--rose));border:none;border-radius:10px;padding:7px;color:#fff;font-family:'Playfair Display',serif;cursor:pointer;font-size:12px;">Add URL</button>
+        <button onclick="document.getElementById('song-file').click()" style="flex:1;background:rgba(244,167,185,.15);border:1.5px solid var(--pink);border-radius:10px;padding:7px;color:var(--mauve);font-family:'Playfair Display',serif;cursor:pointer;font-size:12px;">Upload 📁</button>
+        <button onclick="document.getElementById('add-song-form').style.display='none'" style="background:none;border:none;cursor:pointer;color:#d4a0b8;font-size:18px;line-height:1;">✕</button>
+      </div>
+      <input type="file" id="song-file" accept="audio/*" style="display:none" onchange="addSongFile(this)"/>
+    </div>
+    <button onclick="document.getElementById('add-song-form').style.display='flex'" style="width:100%;background:rgba(244,167,185,.12);border:1.5px dashed var(--pink);border-radius:12px;padding:9px;color:var(--mauve);font-family:'Dancing Script',cursive;font-size:14px;cursor:pointer;">+ Add Song 🎵</button>
+  </div>
+  <audio id="audio-player" onended="nextSong()"></audio>
+  <button class="music-toggle" onclick="toggleMusicPanel()">
+    <span id="music-icon" style="font-size:18px;">🎵</span>
+    <span id="music-label">Music</span>
+  </button>
+</div>
+
+<!-- DRAW MODAL -->
+<div id="draw-modal" style="display:none;position:fixed;inset:0;background:rgba(244,167,185,.25);backdrop-filter:blur(6px);align-items:center;justify-content:center;z-index:300;">
+  <div style="background:var(--card);border-radius:24px;padding:24px;box-shadow:0 20px 60px rgba(196,120,160,.3);border:2px solid var(--pink);max-width:520px;width:90%;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <span style="font-family:'Playfair Display',serif;font-size:20px;color:var(--mauve);">🎀 Draw Something Cute</span>
+      <button onclick="closeDraw()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--mauve);">✕</button>
+    </div>
+    <canvas id="draw-canvas" width="460" height="300" style="width:100%;height:240px;border-radius:12px;border:1.5px dashed var(--pink);cursor:crosshair;display:block;touch-action:none;"></canvas>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="color-palette"></div>
+    <input type="range" id="brush-size" min="1" max="20" value="4" style="width:100%;margin-top:8px;accent-color:var(--pink);"/>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button onclick="clearCanvas()" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--pink);background:#fff;color:var(--mauve);font-family:'Playfair Display',serif;cursor:pointer;font-size:14px;">Clear ✨</button>
+      <button onclick="saveDrawing()" style="flex:2;padding:10px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--pink),#e8c4d8);color:#fff;font-family:'Playfair Display',serif;cursor:pointer;font-size:14px;font-weight:700;">Save Drawing 🎀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ENTRY MODAL -->
+<div id="entry-modal">
+  <div style="background:var(--card);border-radius:24px;padding:32px 28px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(196,120,160,.35);border:2px solid var(--pink);position:relative;">
+    <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);">
+      <svg width="44" height="27" viewBox="0 0 80 48" fill="none"><ellipse cx="20" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(-15 20 24)"/><ellipse cx="60" cy="24" rx="18" ry="12" fill="#f4a7b9" opacity=".85" transform="rotate(15 60 24)"/><ellipse cx="40" cy="24" rx="7" ry="7" fill="#f4a7b9"/><ellipse cx="40" cy="24" rx="4" ry="4" fill="#fff" opacity=".5"/></svg>
+    </div>
+    <button onclick="closeEntryModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--mauve);">✕</button>
+    <div id="entry-modal-content"></div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div id="game-modal" style="display:none;position:fixed;inset:0;background:rgba(244,167,185,.2);backdrop-filter:blur(8px);align-items:center;justify-content:center;z-index:400;padding:16px;">
+  <div style="background:var(--card);border-radius:24px;padding:20px;box-shadow:0 20px 60px rgba(196,120,160,.35);border:2px solid var(--pink);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:18px;">🍓 Catch the Strawberries!</span>
+      <button onclick="closeGame()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--mauve);">✕</button>
+    </div>
+    <div style="position:relative;display:inline-block;">
+      <canvas id="game-canvas" width="360" height="500" style="border-radius:16px;border:2px solid #f4c4d4;display:block;width:min(360px,85vw);height:auto;touch-action:none;"></canvas>
+      <div id="game-overlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,240,245,.94);border-radius:16px;gap:10px;padding:24px;">
+        <div style="font-size:56px;">🍓</div>
+        <div id="game-title" style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:20px;">Ready to play? 🎀</div>
+        <div id="game-sub" style="font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:14px;text-align:center;">Use ← → arrows or touch to move 🧺<br>Catch strawberries, don't miss too many!</div>
+        <button onclick="startGame()" id="game-start-btn" style="background:linear-gradient(135deg,var(--pink),var(--rose));border:none;border-radius:20px;padding:12px 30px;color:#fff;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(196,120,160,.4);margin-top:6px;">Start! 🎮</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;font-family:'Dancing Script',cursive;color:#d4a0b8;font-size:13px;">
+      <span>Score: <span id="game-score">0</span> 🍓</span>
+      <span id="game-lives">❤️❤️❤️</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════════
+const OWNER_USER = "NuriOnly";
+const OWNER_PASS = "TomiNuri2013";
+let isOwner = false;
+
+function doLogin() {
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value;
+  if (u === OWNER_USER && p === OWNER_PASS) {
+    isOwner = true;
+    enterApp(true);
+  } else {
+    const err = document.getElementById("login-error");
+    err.style.display = "block";
+    setTimeout(()=>err.style.display="none", 3000);
+  }
+}
+
+function enterGuest() {
+  isOwner = false;
+  enterApp(false);
+}
+
+function enterApp(owner) {
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  const badge = document.getElementById("mode-badge");
+  if (owner) {
+    badge.textContent = "✨ Owner · tap to logout";
+    badge.style.background = "rgba(244,167,185,.25)";
+    document.getElementById("nav-write").style.display = "";
+    document.getElementById("home-write-btn").style.display = "";
+  } else {
+    badge.textContent = "👀 Guest · tap to logout";
+    badge.style.background = "rgba(255,255,255,.85)";
+    document.getElementById("nav-write").style.display = "none";
+    document.getElementById("home-write-btn").style.display = "none";
+  }
+  badge.style.display = "block";
+  init();
+}
+
+function logout() {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-user").value = "";
+  document.getElementById("login-pass").value = "";
+  isOwner = false;
+}
+
+// Login on Enter key
+document.getElementById("login-pass").addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); });
+document.getElementById("login-user").addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("login-pass").focus(); });
+
+// ══════════════════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════════════════
+const TAGS = ["💕 love","🌸 daily","🎀 special","✨ dream","🍓 fun","🌙 night","☁️ mood","📸 memory"];
+const STICKER_EMOJIS = ["🌸","💕","✨","🎀","🌷","🍓","🌙","⭐","💗","🎵","🌈","🦋","🍰","☁️","🌺","💫","🎊","🌟","🐰","🍒","🌻","🎈","🎀","🍑","💐","🦄","🫧","🩷"];
+const DRAW_COLORS = ["#f4a7b9","#e8c4d8","#c084a8","#a8d8ea","#b8e0d2","#ffd1dc","#ffe4b5","#d4b8e0","#ff8fab","#222"];
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+let state = {
+  owner:"Nuri", tags:[], layers:[], drawing:null,
+  entries:[], songs:[], songIdx:0, playing:false
+};
+let selectedId = null;
+let idCounter = 1;
+let orderCounter = 1;
+function newId(){ return "L"+(idCounter++); }
+function topOrder(){ return orderCounter++; }
+
+// ══════════════════════════════════════════════════════════════════
+// SHARED STORAGE  (window.storage → shared entries across users)
+// ══════════════════════════════════════════════════════════════════
+const STORAGE_KEY = "nt-diary-entries-v1";
+
+async function loadSharedEntries() {
+  if (window.storage) {
+    try {
+      const result = await window.storage.get(STORAGE_KEY, true);
+      if (result && result.value) {
+        state.entries = JSON.parse(result.value);
+        renderEntries();
+        updateHomeCount();
+      }
+    } catch(e) {
+      // fallback to localStorage
+      try {
+        const e2 = localStorage.getItem("nt-entries");
+        if (e2) state.entries = JSON.parse(e2);
+      } catch(_){}
+    }
+  } else {
+    try {
+      const e2 = localStorage.getItem("nt-entries");
+      if (e2) state.entries = JSON.parse(e2);
+    } catch(_){}
+  }
+}
+
+async function saveSharedEntries() {
+  const json = JSON.stringify(state.entries);
+  if (window.storage) {
+    try {
+      await window.storage.set(STORAGE_KEY, json, true);
+    } catch(e) {
+      try { localStorage.setItem("nt-entries", json); } catch(_){}
+    }
+  } else {
+    try {
+      if (json.length < 4500000) localStorage.setItem("nt-entries", json);
+    } catch(_){}
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LOCAL STORAGE (songs, draft)
+// ══════════════════════════════════════════════════════════════════
+function saveDraft() {
+  const d = { owner:state.owner, title:document.getElementById("form-title").value,
+    text:document.getElementById("form-text").value, tags:state.tags };
+  try { localStorage.setItem("nt-draft", JSON.stringify(d)); } catch(e){}
+}
+function saveSongs() {
+  try { localStorage.setItem("nt-songs", JSON.stringify(state.songs.filter(s=>!s.url.startsWith("blob:")))); } catch(e){}
+}
+function loadFromLocalStorage() {
+  try {
+    const s = localStorage.getItem("nt-songs");
+    if (s) state.songs = JSON.parse(s).filter(x=>!x.url.startsWith("blob:"));
+  } catch(e){}
+  try {
+    const d = localStorage.getItem("nt-draft");
+    if (d) {
+      const p = JSON.parse(d);
+      if (p.title||p.text) {
+        document.getElementById("form-title").value = p.title||"";
+        document.getElementById("form-text").value = p.text||"";
+        state.owner = p.owner||"Nuri";
+        state.tags = p.tags||[];
+        renderTags(); updateOwnerButtons();
+      }
+    }
+  } catch(e){}
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PAGE NAV
+// ══════════════════════════════════════════════════════════════════
+function showPage(name) {
+  if (name==="write" && !isOwner) return;
+  ["home","write","entries"].forEach(p=>{
+    document.getElementById("page-"+p).style.display = p===name?"block":"none";
+    const nb = document.getElementById("nav-"+p);
+    if (nb) nb.classList.toggle("active", p===name);
+  });
+  if (name==="entries") renderEntries();
+  if (name==="home") updateHomeCount();
+}
+function updateHomeCount() {
+  document.getElementById("home-count").textContent = `${state.entries.length} ${state.entries.length===1?"entry":"entries"} written with love 💕`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// OWNER BUTTONS
+// ══════════════════════════════════════════════════════════════════
+function setOwner(o){ state.owner=o; updateOwnerButtons(); }
+function updateOwnerButtons(){
+  const a="padding:8px 20px;border-radius:20px;border:2px solid var(--rose);background:linear-gradient(135deg,#fce4ec,#f8bbd9);color:var(--deep);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;";
+  const i="padding:8px 20px;border-radius:20px;border:2px solid var(--pink);background:#fff;color:var(--mauve);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;font-weight:700;";
+  document.getElementById("owner-nuri").style.cssText = state.owner==="Nuri"?a:i;
+  document.getElementById("owner-tomi").style.cssText = state.owner==="Tomi"?a:i;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TAGS
+// ══════════════════════════════════════════════════════════════════
+function renderTags(){
+  const c=document.getElementById("tags-container"); c.innerHTML="";
+  TAGS.forEach(tag=>{
+    const b=document.createElement("button");
+    b.className="chip"+(state.tags.includes(tag)?" on":"");
+    b.textContent=tag;
+    b.onclick=()=>{ state.tags=state.tags.includes(tag)?state.tags.filter(t=>t!==tag):[...state.tags,tag]; renderTags(); };
+    c.appendChild(b);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// STICKER / DECO BAR
+// ══════════════════════════════════════════════════════════════════
+function renderDecoBar(){
+  const b=document.getElementById("deco-bar"); if(!b) return; b.innerHTML="";
+  STICKER_EMOJIS.forEach(e=>{
+    const btn=document.createElement("button");
+    btn.className="deco-btn"; btn.textContent=e;
+    btn.onclick=()=>addSticker(e);
+    b.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LAYER SYSTEM
+// ══════════════════════════════════════════════════════════════════
+function sortedLayers(){ return [...state.layers].sort((a,b)=>a.order-b.order); }
+function getLayer(id){ return state.layers.find(l=>l.id===id); }
+
+function selectLayer(id){
+  if (selectedId === id) return; // already selected, skip re-render
+  selectedId = id;
+  renderCanvas();
+  renderLayerPanel();
+}
+function deselectAll(){ selectedId=null; renderCanvas(); renderLayerPanel(); }
+function bringToFront(id){ const l=getLayer(id); if(!l) return; l.order=topOrder(); renderCanvas(); renderLayerPanel(); }
+function sendToBack(id){ const minOrder=Math.min(...state.layers.map(l=>l.order)); const l=getLayer(id); if(!l) return; l.order=minOrder-1; renderCanvas(); renderLayerPanel(); }
+function moveUp(id){
+  const sorted=sortedLayers(); const idx=sorted.findIndex(l=>l.id===id);
+  if(idx>=sorted.length-1) return;
+  const above=sorted[idx+1]; const l=sorted[idx];
+  const tmp=l.order; l.order=above.order; above.order=tmp;
+  renderCanvas(); renderLayerPanel();
+}
+function moveDown(id){
+  const sorted=sortedLayers(); const idx=sorted.findIndex(l=>l.id===id);
+  if(idx<=0) return;
+  const below=sorted[idx-1]; const l=sorted[idx];
+  const tmp=l.order; l.order=below.order; below.order=tmp;
+  renderCanvas(); renderLayerPanel();
+}
+function deleteLayer(id){
+  state.layers=state.layers.filter(l=>l.id!==id);
+  if(selectedId===id) selectedId=null;
+  renderCanvas(); renderLayerPanel(); updatePhotoBtnLabel();
+}
+function canvasClick(e){
+  if(e.target===document.getElementById("canvas-area")) deselectAll();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PHOTOS
+// ══════════════════════════════════════════════════════════════════
+function handlePhotos(input){
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      state.layers.push({id:newId(),type:"photo",src:ev.target.result,
+        x:10+Math.random()*80,y:10+Math.random()*50,w:160,h:120,caption:"",order:topOrder()});
+      renderCanvas(); renderLayerPanel(); updatePhotoBtnLabel();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value="";
+}
+function updatePhotoBtnLabel(){
+  const count=state.layers.filter(l=>l.type==="photo").length;
+  const btn=document.getElementById("photo-btn");
+  if(btn) btn.textContent=count?`📸 Photos (${count}) ✓ — Add More`:"📸 Add Photos";
+}
+
+// ══════════════════════════════════════════════════════════════════
+// STICKERS
+// ══════════════════════════════════════════════════════════════════
+function addSticker(emoji){
+  state.layers.push({id:newId(),type:"sticker",emoji,
+    x:30+Math.random()*220,y:30+Math.random()*180,size:36,order:topOrder()});
+  renderCanvas(); renderLayerPanel();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CANVAS RENDER
+// ══════════════════════════════════════════════════════════════════
+let dragState=null, resizeState=null;
+
+function renderCanvas(){
+  const area=document.getElementById("canvas-area");
+  area.innerHTML="";
+  if(state.layers.length===0){
+    area.innerHTML=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#d4a0b8;font-family:'Dancing Script',cursive;font-size:15px;pointer-events:none;"><span style="font-size:40px;">📸</span>Add photos & stickers — they'll appear here!</div>`;
+    return;
+  }
+  sortedLayers().forEach(layer=>{
+    const el=document.createElement("div");
+    el.className="layer-item type-"+layer.type+(selectedId===layer.id?" selected":"");
+    el.dataset.id=layer.id;
+    el.style.cssText=`left:${layer.x}px;top:${layer.y}px;z-index:${layer.order};`;
+
+    if(layer.type==="photo"){
+      el.style.width=layer.w+"px"; el.style.height=layer.h+"px";
+      const img=document.createElement("img"); img.src=layer.src; el.appendChild(img);
+      const cap=document.createElement("input");
+      cap.className="photo-caption"; cap.placeholder="caption... 🌸"; cap.value=layer.caption||"";
+      cap.style.display=layer.h>55?"block":"none";
+      cap.oninput=e=>{ layer.caption=e.target.value; };
+      cap.onmousedown=e=>e.stopPropagation();
+      cap.ontouchstart=e=>e.stopPropagation();
+      el.appendChild(cap);
+      const rh=document.createElement("div"); rh.className="resize-handle"; rh.title="Resize";
+      rh.onmousedown=e=>startResize(e,layer.id); rh.ontouchstart=e=>startResize(e,layer.id);
+      el.appendChild(rh);
+    } else if(layer.type==="sticker"){
+      el.style.width=layer.size+"px"; el.style.height=layer.size+"px"; el.style.fontSize=layer.size+"px";
+      const sp=document.createElement("span"); sp.textContent=layer.emoji; el.appendChild(sp);
+      const sh=document.createElement("div"); sh.className="sticker-size"; sh.title="Resize";
+      sh.onmousedown=e=>startResize(e,layer.id); sh.ontouchstart=e=>startResize(e,layer.id);
+      el.appendChild(sh);
+    }
+
+    if(selectedId===layer.id){
+      const ctrl=document.createElement("div"); ctrl.className="item-controls";
+      const mkBtn=(icon,title,fn)=>{
+        const b=document.createElement("button"); b.className="ic-btn"; b.title=title; b.textContent=icon;
+        b.onmousedown=e=>e.stopPropagation(); b.ontouchstart=e=>e.stopPropagation();
+        b.onclick=e=>{ e.stopPropagation(); fn(); }; return b;
+      };
+      ctrl.appendChild(mkBtn("⬆️","Bring to Front",()=>bringToFront(layer.id)));
+      ctrl.appendChild(mkBtn("↑","Move Up",()=>moveUp(layer.id)));
+      ctrl.appendChild(mkBtn("↓","Move Down",()=>moveDown(layer.id)));
+      ctrl.appendChild(mkBtn("⬇️","Send to Back",()=>sendToBack(layer.id)));
+      const del=mkBtn("✕","Delete",()=>deleteLayer(layer.id)); del.classList.add("danger"); ctrl.appendChild(del);
+      el.appendChild(ctrl);
+    }
+
+    // ── SMOOTH DRAG: don't re-render during move, just update style ──
+    el.onmousedown=e=>startDrag(e,layer.id);
+    el.ontouchstart=e=>startDrag(e,layer.id);
+    area.appendChild(el);
+  });
+}
+
+// ── Drag (smooth — no renderCanvas during move) ──
+function startDrag(e,id){
+  if(e.target.closest(".item-controls")||e.target.closest(".resize-handle")||e.target.closest(".sticker-size")||e.target.closest(".photo-caption")) return;
+  e.preventDefault(); e.stopPropagation();
+  const layer=getLayer(id);
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const cy=e.touches?e.touches[0].clientY:e.clientY;
+  dragState={id,sx:cx,sy:cy,ox:layer.x,oy:layer.y};
+
+  // Switch selection visually without full re-render
+  if(selectedId!==id){
+    const prev=document.querySelector(".layer-item.selected");
+    if(prev){ prev.classList.remove("selected"); const c=prev.querySelector(".item-controls"); if(c)c.remove(); const rh=prev.querySelector(".resize-handle,.sticker-size"); if(rh)rh.style.display="none"; }
+    const cur=document.querySelector(`[data-id="${id}"]`);
+    if(cur) cur.classList.add("selected");
+    selectedId=id;
+    // Add controls to the newly selected element
+    renderCanvas();
+  }
+}
+
+function startResize(e,id){
+  e.preventDefault(); e.stopPropagation();
+  const layer=getLayer(id);
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const cy=e.touches?e.touches[0].clientY:e.clientY;
+  if(layer.type==="photo") resizeState={id,sx:cx,sy:cy,ow:layer.w,oh:layer.h};
+  else resizeState={id,sx:cx,sy:cy,osize:layer.size};
+}
+
+// Use requestAnimationFrame for smooth move updates
+let rafPending=false;
+let pendingCx=0, pendingCy=0;
+
+window.addEventListener("mousemove",onGlobalMove);
+window.addEventListener("mouseup",onGlobalEnd);
+window.addEventListener("touchmove",onGlobalMove,{passive:false});
+window.addEventListener("touchend",onGlobalEnd);
+
+function onGlobalMove(e){
+  if(!dragState && !resizeState) return;
+  e.preventDefault();
+  pendingCx=e.touches?e.touches[0].clientX:e.clientX;
+  pendingCy=e.touches?e.touches[0].clientY:e.clientY;
+  if(!rafPending){
+    rafPending=true;
+    requestAnimationFrame(applyMove);
+  }
+}
+
+function applyMove(){
+  rafPending=false;
+  const cx=pendingCx, cy=pendingCy;
+  if(dragState){
+    const layer=getLayer(dragState.id);
+    if(layer){
+      layer.x=Math.max(0,dragState.ox+cx-dragState.sx);
+      layer.y=Math.max(0,dragState.oy+cy-dragState.sy);
+      const el=document.querySelector(`[data-id="${dragState.id}"]`);
+      if(el){ el.style.left=layer.x+"px"; el.style.top=layer.y+"px"; }
+    }
+  }
+  if(resizeState){
+    const layer=getLayer(resizeState.id);
+    if(layer){
+      const dx=cx-resizeState.sx; const dy=cy-resizeState.sy;
+      if(layer.type==="photo"){
+        layer.w=Math.max(60,resizeState.ow+dx); layer.h=Math.max(50,resizeState.oh+dy);
+        const el=document.querySelector(`[data-id="${resizeState.id}"]`);
+        if(el){ el.style.width=layer.w+"px"; el.style.height=layer.h+"px"; }
+        const cap=el?.querySelector(".photo-caption");
+        if(cap) cap.style.display=layer.h>55?"block":"none";
+      } else {
+        layer.size=Math.max(16,Math.min(120,resizeState.osize+Math.max(dx,dy)));
+        const el=document.querySelector(`[data-id="${resizeState.id}"]`);
+        if(el){ el.style.width=layer.size+"px"; el.style.height=layer.size+"px"; el.style.fontSize=layer.size+"px"; }
+      }
+    }
+  }
+}
+
+function onGlobalEnd(){
+  if(dragState||resizeState){ dragState=null; resizeState=null; rafPending=false; renderLayerPanel(); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LAYER PANEL
+// ══════════════════════════════════════════════════════════════════
+let layerPanelOpen=false;
+function toggleLayerPanel(){
+  layerPanelOpen=!layerPanelOpen;
+  document.getElementById("layer-toggle").textContent=layerPanelOpen?"hide ▴":"show ▾";
+  document.getElementById("layer-panel").classList.toggle("visible",layerPanelOpen);
+  if(layerPanelOpen) renderLayerPanel();
+}
+function renderLayerPanel(){
+  if(!layerPanelOpen) return;
+  const panel=document.getElementById("layer-panel"); panel.innerHTML="";
+  if(state.layers.length===0){
+    panel.innerHTML=`<div style="font-family:'Dancing Script',cursive;color:#d4a0b8;font-size:13px;padding:8px;text-align:center;">No layers yet 🌸</div>`;
+    return;
+  }
+  const sorted=sortedLayers().reverse();
+  const title=document.createElement("div");
+  title.style.cssText="font-family:'Dancing Script',cursive;font-size:11px;color:#d4a0b8;padding:2px 7px 6px;border-bottom:1px dashed var(--pink);margin-bottom:4px;display:flex;justify-content:space-between;";
+  title.innerHTML=`<span>▲ top</span><span>Layer — click to select</span><span>▼ bottom</span>`;
+  panel.appendChild(title);
+  sorted.forEach(layer=>{
+    const row=document.createElement("div");
+    row.className="layer-row"+(selectedId===layer.id?" active":"");
+    const thumb=layer.type==="photo"?`<img class="thumb" src="${layer.src}" alt=""/>`:`<div class="layer-thumb-sticker">${layer.emoji}</div>`;
+    const label=layer.type==="photo"?(layer.caption||"Photo 📸"):`Sticker ${layer.emoji}`;
+    row.innerHTML=`${thumb}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${label}</span>
+      <div class="layer-order-btns">
+        <button class="lob" title="Bring to front" onclick="event.stopPropagation();bringToFront('${layer.id}')">⬆</button>
+        <button class="lob" title="Move up" onclick="event.stopPropagation();moveUp('${layer.id}')">↑</button>
+        <button class="lob" title="Move down" onclick="event.stopPropagation();moveDown('${layer.id}')">↓</button>
+        <button class="lob" title="Send to back" onclick="event.stopPropagation();sendToBack('${layer.id}')">⬇</button>
+        <button class="lob danger" style="border-color:#e87aab;color:#e87aab;" title="Delete" onclick="event.stopPropagation();deleteLayer('${layer.id}')">✕</button>
+      </div>`;
+    row.onclick=()=>selectLayer(layer.id);
+    panel.appendChild(row);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DRAWING
+// ══════════════════════════════════════════════════════════════════
+let isDrawing=false, brushColor="#f4a7b9", brushSz=4;
+function openDraw(){
+  document.getElementById("draw-modal").style.display="flex";
+  const c=document.getElementById("draw-canvas");
+  const ctx=c.getContext("2d");
+  ctx.fillStyle="#fff8fb"; ctx.fillRect(0,0,c.width,c.height);
+  const pal=document.getElementById("color-palette"); pal.innerHTML="";
+  DRAW_COLORS.forEach(col=>{
+    const b=document.createElement("button");
+    b.style.cssText=`width:26px;height:26px;border-radius:50%;background:${col};border:2px solid ${col===brushColor?"#444":"transparent"};cursor:pointer;transition:transform .15s;`;
+    b.onclick=()=>{ brushColor=col; openDraw(); };
+    pal.appendChild(b);
+  });
+  const eraser=document.createElement("button");
+  eraser.textContent="⬜"; eraser.title="Eraser";
+  eraser.style.cssText="background:#fff;border:1.5px solid var(--pink);border-radius:8px;padding:2px 8px;cursor:pointer;font-size:14px;";
+  eraser.onclick=()=>{ brushColor="#fff8fb"; };
+  pal.appendChild(eraser);
+  const gp=e=>{const r=c.getBoundingClientRect();const cl=e.touches?e.touches[0].clientX:e.clientX;const ct=e.touches?e.touches[0].clientY:e.clientY;return{x:(cl-r.left)*(c.width/r.width),y:(ct-r.top)*(c.height/r.height)};};
+  const dl=p=>{ctx.lineWidth=brushSz;ctx.lineCap="round";ctx.strokeStyle=brushColor;ctx.lineTo(p.x,p.y);ctx.stroke();};
+  c.onmousedown=e=>{isDrawing=true;const p=gp(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};
+  c.onmousemove=e=>{if(isDrawing)dl(gp(e));};
+  c.onmouseup=()=>{isDrawing=false;};
+  c.ontouchstart=e=>{e.preventDefault();isDrawing=true;const p=gp(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};
+  c.ontouchmove=e=>{e.preventDefault();if(isDrawing)dl(gp(e));};
+  c.ontouchend=()=>{isDrawing=false;};
+  document.getElementById("brush-size").oninput=e=>{brushSz=+e.target.value;};
+}
+function closeDraw(){ document.getElementById("draw-modal").style.display="none"; }
+function clearCanvas(){ const c=document.getElementById("draw-canvas");const ctx=c.getContext("2d");ctx.fillStyle="#fff8fb";ctx.fillRect(0,0,c.width,c.height); }
+function saveDrawing(){
+  state.drawing=document.getElementById("draw-canvas").toDataURL();
+  document.getElementById("drawing-img").src=state.drawing;
+  document.getElementById("drawing-preview").style.display="block";
+  document.getElementById("draw-btn").textContent="🎨 Drawing ✓";
+  closeDraw();
+}
+function clearDrawing(){ state.drawing=null; document.getElementById("drawing-preview").style.display="none"; document.getElementById("draw-btn").textContent="🎨 Draw Something"; }
+
+// ══════════════════════════════════════════════════════════════════
+// SUBMIT ENTRY
+// ══════════════════════════════════════════════════════════════════
+function submitEntry(){
+  const title=document.getElementById("form-title").value;
+  const text=document.getElementById("form-text").value;
+  if(!title.trim()&&!text.trim()) return;
+
+  // Get the date from the editable date input
+  const dateInput=document.getElementById("form-date").value;
+  let displayDate;
+  if(dateInput){
+    const d=new Date(dateInput+"T12:00:00");
+    displayDate=d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  } else {
+    displayDate=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  }
+
+  const entry={
+    id:Date.now(), owner:state.owner, title, text,
+    tags:[...state.tags],
+    layers:state.layers.map(l=>({...l})),
+    drawing:state.drawing,
+    date:displayDate
+  };
+  state.entries.unshift(entry);
+  saveSharedEntries();
+  try{ localStorage.removeItem("nt-draft"); }catch(e){}
+  document.getElementById("save-area").style.display="none";
+  document.getElementById("save-success").style.display="block";
+  setTimeout(()=>{
+    resetForm();
+    document.getElementById("save-area").style.display="block";
+    document.getElementById("save-success").style.display="none";
+    showPage("entries");
+  },1500);
+}
+function resetForm(){
+  document.getElementById("form-title").value="";
+  document.getElementById("form-text").value="";
+  // Reset date to today
+  const today=new Date(); const yyyy=today.getFullYear(); const mm=String(today.getMonth()+1).padStart(2,"0"); const dd=String(today.getDate()).padStart(2,"0");
+  document.getElementById("form-date").value=`${yyyy}-${mm}-${dd}`;
+  state.tags=[]; state.layers=[]; state.drawing=null; state.owner="Nuri";
+  selectedId=null;
+  updateOwnerButtons(); renderTags(); renderCanvas(); renderLayerPanel(); clearDrawing(); updatePhotoBtnLabel();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ENTRIES LIST
+// ══════════════════════════════════════════════════════════════════
+function renderEntries(){
+  const list=document.getElementById("entries-list");
+  if(state.entries.length===0){
+    list.innerHTML=`<div class="book" style="text-align:center;padding:44px 28px;"><div class="lace"></div><div style="font-size:46px;margin-bottom:14px;">🌸</div><p style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:20px;">No entries yet!</p><p style="font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:15px;margin-top:6px;">Start writing your first memory ✨</p>${isOwner?'<button class="btn" onclick="showPage(\'write\')" style="margin-top:18px;">Write something 💕</button>':''}</div>`;
+    return;
+  }
+  list.innerHTML="";
+  state.entries.forEach(entry=>{
+    const firstPhoto=entry.layers?.find(l=>l.type==="photo");
+    const thumb=firstPhoto?`<img src="${firstPhoto.src}" style="width:58px;height:58px;border-radius:10px;object-fit:cover;margin-left:10px;border:2px solid #f4c4d4;flex-shrink:0;" alt="" onclick="event.stopPropagation()"/>`:"";
+    const tagsH=(entry.tags||[]).slice(0,3).map(t=>`<span style="background:#fce4ec;color:var(--mauve);border-radius:20px;padding:2px 9px;font-family:'Dancing Script',cursive;font-size:12px;">${t}</span>`).join("");
+    const hasD=entry.drawing?`<span style="font-size:12px;color:#e8a0c0;">🎨</span>`:"";
+    const photoCount=(entry.layers||[]).filter(l=>l.type==="photo").length;
+    const hasP=photoCount?`<span style="font-size:12px;color:#e8a0c0;">📸${photoCount>1?" ×"+photoCount:""}</span>`:"";
+    const hasS=(entry.layers||[]).filter(l=>l.type==="sticker").length;
+    const hasSt=hasS?`<span style="font-size:12px;color:#e8a0c0;">🎀×${hasS}</span>`:"";
+    const delBtn=isOwner?`<button onclick="event.stopPropagation();deleteEntry(${entry.id})" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#d4a0b8;font-size:14px;">🗑️</button>`:"";
+    const card=document.createElement("div");
+    card.className="card"; card.style.marginBottom="14px";
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'Dancing Script',cursive;color:#e8a0c0;font-size:13px;margin-bottom:3px;">${entry.owner} · ${entry.date}</div>
+          <h3 style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:17px;">${entry.title||"Untitled 🌸"}</h3>
+          <p style="font-family:'Lora',serif;color:var(--soft);font-size:13px;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;">${entry.text||"(no text)"}</p>
+        </div>${thumb}
+      </div>
+      <div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;align-items:center;">${tagsH}${hasD}${hasP}${hasSt}${delBtn}</div>
+    `;
+    card.onclick=()=>openEntryModal(entry);
+    list.appendChild(card);
+  });
+}
+function deleteEntry(id){
+  state.entries=state.entries.filter(e=>e.id!==id);
+  saveSharedEntries();
+  renderEntries();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ENTRY MODAL
+// ══════════════════════════════════════════════════════════════════
+function openEntryModal(entry){
+  const content=document.getElementById("entry-modal-content");
+  const layers=entry.layers||[];
+  let canvasHtml="";
+  if(layers.length>0){
+    const sorted=[...layers].sort((a,b)=>a.order-b.order);
+    const items=sorted.map(l=>{
+      if(l.type==="photo"){
+        const cap=l.caption?`<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.85);padding:3px 8px;font-family:'Dancing Script',cursive;font-size:12px;color:var(--deep);border-radius:0 0 8px 8px;">${l.caption}</div>`:"";
+        return `<div style="position:absolute;left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px;z-index:${l.order};"><img src="${l.src}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;border:2.5px solid #f4c4d4;display:block;box-shadow:0 4px 14px rgba(196,120,160,.2);"/>${cap}</div>`;
+      } else {
+        return `<div style="position:absolute;left:${l.x}px;top:${l.y}px;font-size:${l.size}px;z-index:${l.order};filter:drop-shadow(0 2px 4px rgba(196,120,160,.3));line-height:1;">${l.emoji}</div>`;
+      }
+    }).join("");
+    canvasHtml=`<div style="position:relative;height:300px;background:rgba(255,240,245,.5);border-radius:14px;border:1.5px dashed var(--pink);overflow:hidden;margin-top:16px;">${items}</div>`;
+  }
+  const drawH=entry.drawing?`<img src="${entry.drawing}" alt="drawing" style="width:100%;border-radius:14px;margin-top:12px;border:2px dashed var(--pink);"/>`:"";
+  const tagsH=entry.tags?.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;">${entry.tags.map(t=>`<span style="background:#fce4ec;color:var(--mauve);border-radius:20px;padding:4px 12px;font-family:'Dancing Script',cursive;font-size:13px;">${t}</span>`).join("")}</div>`:"";
+  content.innerHTML=`
+    <div style="text-align:center;margin-top:12px;">
+      <div style="font-family:'Dancing Script',cursive;font-size:13px;color:#e8a0c0;margin-bottom:4px;">${entry.owner}'s diary · ${entry.date}</div>
+      <h2 style="font-family:'Playfair Display',serif;color:var(--mauve);font-size:22px;margin:8px 0;">${entry.title||"Untitled 🌸"}</h2>
+    </div>
+    ${canvasHtml}${drawH}
+    <p style="font-family:'Lora',serif;font-size:15px;color:var(--text);line-height:1.8;margin-top:16px;white-space:pre-wrap;">${entry.text}</p>
+    ${tagsH}
+  `;
+  document.getElementById("entry-modal").style.display="flex";
+}
+function closeEntryModal(){ document.getElementById("entry-modal").style.display="none"; }
+
+// ══════════════════════════════════════════════════════════════════
+// MUSIC PLAYER
+// ══════════════════════════════════════════════════════════════════
+const audio=document.getElementById("audio-player");
+function toggleMusicPanel(){ document.getElementById("music-panel").classList.toggle("open"); renderSongList(); }
+function togglePlay(){
+  if(!state.songs.length) return;
+  state.playing=!state.playing;
+  if(state.playing){ audio.src=state.songs[state.songIdx].url; audio.play().catch(()=>{ state.playing=false; updateMusicUI(); }); }
+  else audio.pause();
+  updateMusicUI();
+}
+function nextSong(){ if(!state.songs.length) return; state.songIdx=(state.songIdx+1)%state.songs.length; if(state.playing){ audio.src=state.songs[state.songIdx].url; audio.play().catch(()=>{}); } updateMusicUI(); renderSongList(); }
+function prevSong(){ if(!state.songs.length) return; state.songIdx=(state.songIdx-1+state.songs.length)%state.songs.length; if(state.playing){ audio.src=state.songs[state.songIdx].url; audio.play().catch(()=>{}); } updateMusicUI(); renderSongList(); }
+function updateMusicUI(){
+  const cur=state.songs[state.songIdx];
+  document.getElementById("play-btn").textContent=state.playing?"⏸":"▶";
+  document.getElementById("music-icon").textContent=state.playing?"♪":"🎵";
+  document.getElementById("music-label").textContent=(cur&&state.playing)?(cur.name.length>12?cur.name.slice(0,12)+"…":cur.name):"Music";
+  document.getElementById("now-playing").style.display=cur?"block":"none";
+  document.getElementById("no-songs-msg").style.display=cur?"none":"block";
+  if(cur){ document.getElementById("song-name").textContent=cur.name; document.getElementById("song-count").textContent=`${state.songIdx+1} / ${state.songs.length}`; }
+}
+function renderSongList(){
+  const list=document.getElementById("song-list"); list.innerHTML="";
+  state.songs.forEach((s,i)=>{
+    const item=document.createElement("div");
+    item.style.cssText=`display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;cursor:pointer;background:${i===state.songIdx?"rgba(244,167,185,.2)":"transparent"};margin-bottom:2px;`;
+    item.innerHTML=`<span style="font-family:'Dancing Script',cursive;font-size:13px;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${i===state.songIdx&&state.playing?"♪ ":""}${s.name}</span><button onclick="event.stopPropagation();removeSong(${s.id})" style="background:none;border:none;cursor:pointer;color:#d4a0b8;font-size:13px;flex-shrink:0;margin-left:4px;">🗑</button>`;
+    item.onclick=()=>{ state.songIdx=i; state.playing=true; audio.src=s.url; audio.play().catch(()=>{}); updateMusicUI(); renderSongList(); };
+    list.appendChild(item);
+  });
+}
+function addSongUrl(){
+  const name=document.getElementById("new-song-name").value;
+  const url=document.getElementById("new-song-url").value.trim();
+  if(!url) return;
+  state.songs.push({id:Date.now(),name:name||"✨ Song",url});
+  document.getElementById("new-song-name").value=""; document.getElementById("new-song-url").value="";
+  document.getElementById("add-song-form").style.display="none";
+  saveSongs(); updateMusicUI(); renderSongList();
+}
+function addSongFile(input){
+  const file=input.files[0]; if(!file) return;
+  state.songs.push({id:Date.now(),name:file.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(file)});
+  input.value=""; document.getElementById("add-song-form").style.display="none";
+  updateMusicUI(); renderSongList();
+}
+function removeSong(id){
+  state.songs=state.songs.filter(s=>s.id!==id);
+  if(state.songIdx>=state.songs.length) state.songIdx=Math.max(0,state.songs.length-1);
+  if(!state.songs.length){ state.playing=false; audio.pause(); }
+  saveSongs(); updateMusicUI(); renderSongList();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// AUTO-SAVE
+// ══════════════════════════════════════════════════════════════════
+setInterval(()=>{
+  const t=document.getElementById("form-title")?.value;
+  const tx=document.getElementById("form-text")?.value;
+  if(t||tx){ saveDraft(); const m=document.getElementById("autosaved-msg"); m.classList.add("show"); setTimeout(()=>m.classList.remove("show"),2200); }
+},30000);
+window.addEventListener("beforeunload",saveDraft);
+
+// ══════════════════════════════════════════════════════════════════
+// GAME
+// ══════════════════════════════════════════════════════════════════
+let gameRAF=null, gameRunning=false;
+const gS={bx:136,berries:[],score:0,lives:3,speed:2.4,lastSpawn:0,keys:{}};
+const CW=360,CH=500,BW=88,BH=20,BY=445;
+function openGame(){ document.getElementById("game-modal").style.display="flex"; document.getElementById("game-overlay").style.display="flex"; document.getElementById("game-title").textContent="Ready to play? 🎀"; document.getElementById("game-sub").style.display="block"; document.getElementById("game-start-btn").textContent="Start! 🎮"; }
+function closeGame(){ gameRunning=false; cancelAnimationFrame(gameRAF); document.getElementById("game-modal").style.display="none"; document.removeEventListener("keydown",onGK); document.removeEventListener("keyup",onGK); }
+function startGame(){ gS.bx=CW/2-BW/2; gS.berries=[]; gS.score=0; gS.lives=3; gS.speed=2.4; gS.lastSpawn=0; gS.keys={}; document.getElementById("game-score").textContent="0"; document.getElementById("game-lives").textContent="❤️❤️❤️"; document.getElementById("game-overlay").style.display="none"; gameRunning=true; document.addEventListener("keydown",onGK); document.addEventListener("keyup",onGK); gameRAF=requestAnimationFrame(gloop); }
+function onGK(e){ gS.keys[e.key]=e.type==="keydown"; }
+const gC=document.getElementById("game-canvas");
+gC.addEventListener("touchmove",e=>{e.preventDefault();const r=gC.getBoundingClientRect();const tx=(e.touches[0].clientX-r.left)*(CW/r.width);gS.bx=Math.max(0,Math.min(CW-BW,tx-BW/2));},{passive:false});
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function gloop(ts){
+  if(!gameRunning) return; const g=gS; const ctx=gC.getContext("2d");
+  if(g.keys["ArrowLeft"]||g.keys["a"]) g.bx=Math.max(0,g.bx-6);
+  if(g.keys["ArrowRight"]||g.keys["d"]) g.bx=Math.min(CW-BW,g.bx+6);
+  g.speed=2.4+Math.floor(g.score/8)*.45; const delay=Math.max(450,1100-g.score*16);
+  if(ts-g.lastSpawn>delay){const em=["🍓","🍓","🍓","🍓","💕","🌸"];g.berries.push({x:20+Math.random()*(CW-40),y:-28,rot:Math.random()*6.28,drot:(Math.random()-.5)*.08,size:26+Math.random()*12,emoji:em[Math.floor(Math.random()*em.length)]});g.lastSpawn=ts;}
+  g.berries.forEach(b=>{b.y+=g.speed;b.rot+=b.drot;});
+  const alive=[]; let caught=0,missed=0;
+  g.berries.forEach(b=>{const c=b.y+b.size*.6>BY&&b.y<BY+BH+16&&b.x>g.bx-14&&b.x<g.bx+BW+14;if(c){caught++;g.score++;document.getElementById("game-score").textContent=g.score;}else if(b.y>CH+20)missed++;else alive.push(b);});
+  g.berries=alive;
+  if(missed>0){g.lives=Math.max(0,g.lives-missed);document.getElementById("game-lives").textContent=["❤️","❤️","❤️"].slice(0,Math.max(0,g.lives)).join("")||"💔";if(g.lives<=0){gameRunning=false;document.getElementById("game-overlay").style.display="flex";document.getElementById("game-title").textContent="Game Over! 🌸";document.getElementById("game-sub").innerHTML=`You caught ${g.score} strawberries! 💕`;document.getElementById("game-start-btn").textContent="Play Again 🍓";return;}}
+  ctx.clearRect(0,0,CW,CH);const bg=ctx.createLinearGradient(0,0,0,CH);bg.addColorStop(0,"#fff0f5");bg.addColorStop(1,"#fce4ec");ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle="rgba(244,167,185,.08)";for(let i=0;i<12;i++)for(let j=0;j<16;j++){ctx.beginPath();ctx.arc(i*34+17,j*34+17,7,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle="rgba(244,167,185,.3)";ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(0,BY-8);ctx.lineTo(CW,BY-8);ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign="center";ctx.textBaseline="middle";g.berries.forEach(b=>{ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.font=`${b.size}px serif`;ctx.fillText(b.emoji,0,0);ctx.restore();});
+  const bG=ctx.createLinearGradient(g.bx,BY,g.bx,BY+BH);bG.addColorStop(0,"#f4a7b9");bG.addColorStop(1,"#e87aab");ctx.fillStyle=bG;rr(ctx,g.bx,BY,BW,BH,10);ctx.fill();ctx.strokeStyle="#c47898";ctx.lineWidth=1.5;rr(ctx,g.bx,BY,BW,BH,10);ctx.stroke();
+  if(caught>0){ctx.fillStyle="rgba(244,167,185,.15)";rr(ctx,g.bx-6,BY-6,BW+12,BH+12,14);ctx.fill();}
+  ctx.font="bold 15px serif";ctx.fillStyle="#c47898";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(`🍓 ${g.score}`,12,12);ctx.textAlign="right";ctx.fillText(["❤️","❤️","❤️"].slice(0,Math.max(0,g.lives)).join(""),CW-10,12);
+  gameRAF=requestAnimationFrame(gloop);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+async function init(){
+  await loadSharedEntries();
+  loadFromLocalStorage();
+  renderTags();
+  renderDecoBar();
+  renderCanvas();
+  updateOwnerButtons();
+  updateMusicUI();
+  updateHomeCount();
+  // Set today's date as default
+  const today=new Date(); const yyyy=today.getFullYear(); const mm=String(today.getMonth()+1).padStart(2,"0"); const dd=String(today.getDate()).padStart(2,"0");
+  const df=document.getElementById("form-date"); if(df) df.value=`${yyyy}-${mm}-${dd}`;
+}
+</script>
+</body>
+</html>
